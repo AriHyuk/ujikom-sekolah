@@ -5,7 +5,7 @@ include '../config/koneksi.php';
 if (isset($_GET['hapus'])) {
     $nip = $_GET['hapus'];
     mysqli_query($conn, "DELETE FROM guru WHERE nip='$nip'");
-    header("Location: index.php"); // Refresh halaman
+    header("Location: index.php"); 
 }
 ?>
 <!DOCTYPE html>
@@ -29,6 +29,7 @@ if (isset($_GET['hapus'])) {
                         <th>Nama Guru</th>
                         <th>L/P</th>
                         <th>No. HP</th>
+                        <th>Pendidikan Terakhir</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -42,6 +43,7 @@ if (isset($_GET['hapus'])) {
                         <td><?php echo $d['nama_guru']; ?></td>
                         <td><?php echo $d['jenkel']; ?></td>
                         <td><?php echo $d['no_hp']; ?></td>
+                        <td><?php echo $d['pend_akhir']; ?></td>
                         <td class="text-center">
                             <a href="edit.php?nip=<?php echo $d['nip']; ?>" class="btn btn-warning btn-sm">Edit</a>
                             <a href="?hapus=<?php echo $d['nip']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')">Hapus</a>
