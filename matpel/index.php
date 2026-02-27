@@ -1,118 +1,62 @@
 <?php 
 include "../config/koneksi.php"; 
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("location:../auth/login.php");
+    exit();
+}
+$level = $_SESSION['level'] ?? '';
+
+// Logika Hapus (RBAC Protected)
+if (isset($_GET['hapus']) && $level == 'admin') {
+    $id = mysqli_real_escape_string($conn, $_GET['hapus']);
+    if (mysqli_query($conn, "DELETE FROM matpel WHERE kd_matpel='$id'")) {
+        header("Location: index.php?pesan=hapus");
+        exit;
+    }
+}
 
 // Mengambil statistik untuk ringkasan di header
 $count_query = mysqli_query($conn, "SELECT COUNT(*) as total FROM matpel");
 $total_matpel = mysqli_fetch_assoc($count_query)['total'];
+
+$page_title = "Data Mata Pelajaran - SIAKAD";
+include "../layout/header.php";
+include "../layout/sidebar.php";
+include "../layout/navbar.php";
 ?> 
  
-<!DOCTYPE html> 
-<html lang="id"> 
-<head> 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Mata Pelajaran - SIAKAD</title> 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f8f9fa;
-            color: #334155;
-        }
-        .main-card {
-            border: none;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-        }
-        .table thead th {
-            background-color: #f1f5f9;
-            color: #64748b;
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            padding: 1.25rem 1rem;
-            border: none;
-        }
-        .table tbody td {
-            padding: 1rem;
-            vertical-align: middle;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .btn-action {
-            width: 35px;
-            height: 35px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            transition: 0.3s;
-        }
-        .search-box {
-            background-color: #f1f5f9;
-            border: none;
-            border-radius: 12px;
-            padding-left: 2.5rem;
-        }
-        .search-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-        .badge-info-custom {
-            background-color: #e0f2fe;
-            color: #0369a1;
-            font-weight: 600;
-            padding: 0.4rem 0.8rem;
-            border-radius: 8px;
-            font-size: 0.75rem;
-        }
-        .badge-teacher {
-            background-color: #f0fdf4;
-            color: #166534;
-            font-weight: 500;
-            border: 1px solid #dcfce7;
-            padding: 0.4rem 0.8rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-        }
-    </style>
-</head> 
-<body> 
-
-<div class="container py-5">
-    <div class="row mb-4 align-items-end">
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4 align-items-center">
         <div class="col-md-6">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2">
-                    <li class="breadcrumb-item"><a href="../dashboard/admin.php" class="text-decoration-none">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Mata Pelajaran</li>
-                </ol>
-            </nav>
-            <h2 class="fw-bold m-0">Kurikulum Mata Pelajaran</h2>
+            <h3 class="fw-bold text-dark m-0">Kurikulum Mata Pelajaran</h3>
             <p class="text-muted mt-1">Total beban ajar: <strong><?= $total_matpel ?></strong> mata pelajaran terdaftar.</p>
         </div>
-        <div class="col-md-6 text-md-end">
-            <a href="../dashboard/admin.php" class="btn btn-outline-secondary btn-sm rounded-3 me-2">
-                <i class="bi bi-arrow-left me-1"></i> Kembali
-            </a>
+        
+        <?php if ($level == 'admin'): ?>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
             <a href="tambah.php" class="btn btn-primary rounded-3 px-4 shadow-sm fw-semibold">
                 <i class="bi bi-plus-lg me-2"></i>Tambah Matpel
             </a>
         </div>
+        <?php endif; ?>
     </div>
+
+    <!-- Alert Messages -->
+    <?php if(isset($_GET['pesan']) && $_GET['pesan'] == 'hapus'): ?>
+        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            Data mata pelajaran telah berhasil dihapus dari pangkalan data.
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
 
     <div class="card main-card mb-4">
         <div class="card-body p-3">
             <div class="row g-3">
                 <div class="col-md-5 position-relative">
                     <i class="bi bi-search search-icon"></i>
-                    <input type="text" id="matpelSearch" class="form-control search-box" placeholder="Cari nama matpel atau guru pengampu...">
+                    <input type="text" class="form-control search-box" placeholder="Cari nama matpel atau guru pengampu...">
                 </div>
             </div>
         </div>
@@ -120,7 +64,7 @@ $total_matpel = mysqli_fetch_assoc($count_query)['total'];
 
     <div class="card main-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover mb-0" id="matpelTable"> 
+            <table class="table table-hover mb-0"> 
                 <thead> 
                     <tr> 
                         <th class="ps-4">No</th> 
@@ -129,7 +73,9 @@ $total_matpel = mysqli_fetch_assoc($count_query)['total'];
                         <th class="text-center">Jam</th> 
                         <th class="text-center">Tingkat</th> 
                         <th>Kompetensi & Guru</th> 
+                        <?php if ($level == 'admin'): ?>
                         <th class="text-center">Aksi</th> 
+                        <?php endif; ?>
                     </tr> 
                 </thead> 
                 <tbody> 
@@ -146,31 +92,43 @@ $total_matpel = mysqli_fetch_assoc($count_query)['total'];
                 ?> 
                 <tr> 
                     <td class="ps-4 text-muted"><?= $no++ ?></td> 
-                    <td><code class="fw-bold text-primary"><?= $d['kd_matpel'] ?></code></td> 
+                    <td><code class="fw-bold text-primary border bg-light px-2 py-1 rounded"><?= htmlspecialchars($d['kd_matpel']) ?></code></td> 
                     <td>
-                        <div class="fw-bold text-dark"><?= $d['nama_matpel'] ?></div>
+                        <div class="fw-bold text-dark"><?= htmlspecialchars($d['nama_matpel']) ?></div>
                     </td> 
                     <td class="text-center">
-                        <span class="badge bg-light text-dark border"><?= $d['jumlah_jam'] ?> Jam</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-clock me-1 text-muted"></i><?= htmlspecialchars($d['jumlah_jam']) ?> Jam</span>
                     </td> 
                     <td class="text-center">
-                        <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary px-3">Kelas <?= $d['tingkat'] ?></span>
+                        <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary px-3">Kelas <?= htmlspecialchars($d['tingkat']) ?></span>
                     </td> 
                     <td>
-                        <div class="mb-1"><span class="badge-info-custom"><?= $d['nama_kompetensi'] ?></span></div>
-                        <div><span class="badge-teacher small"><i class="bi bi-person-check me-1"></i><?= $d['nama_guru'] ?></span></div>
+                        <div class="mb-1">
+                            <span class="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded-3">
+                                <i class="bi bi-mortarboard me-1"></i><?= htmlspecialchars($d['nama_kompetensi']) ?>
+                            </span>
+                        </div>
+                        <div>
+                            <span class="badge bg-success bg-opacity-10 text-success border-success border border-opacity-25 px-2 py-1 rounded-3 small">
+                                <i class="bi bi-person-check me-1"></i><?= htmlspecialchars($d['nama_guru']) ?>
+                            </span>
+                        </div>
                     </td>
+                    
+                    <?php if ($level == 'admin'): ?>
                     <td class="text-center"> 
                         <div class="d-flex justify-content-center gap-2">
-                            <a href="edit.php?id=<?= $d['kd_matpel'] ?>" class="btn btn-warning btn-action text-white shadow-sm" title="Edit">
+                            <a href="edit.php?id=<?= $d['kd_matpel'] ?>" class="btn btn-action btn-light text-primary border-0" title="Edit">
                                 <i class="bi bi-pencil-square"></i>
                             </a> 
-                            <a href="hapus.php?id=<?= $d['kd_matpel'] ?>" onclick="return confirm('Hapus mata pelajaran ini?')" 
-                               class="btn btn-danger btn-action shadow-sm" title="Hapus">
+                            <a href="?hapus=<?= $d['kd_matpel'] ?>" onclick="return confirm('Hapus mata pelajaran <?= htmlspecialchars($d['nama_matpel']) ?>?')" 
+                               class="btn btn-action btn-light text-danger border-0" title="Hapus">
                                 <i class="bi bi-trash"></i>
                             </a> 
                         </div>
                     </td> 
+                    <?php endif; ?>
+                    
                 </tr> 
                 <?php } ?> 
                 </tbody> 
@@ -185,16 +143,4 @@ $total_matpel = mysqli_fetch_assoc($count_query)['total'];
     </div> 
 </div> 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Live Search
-    document.getElementById('matpelSearch').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('#matpelTable tbody tr');
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-        });
-    });
-</script>
-</body> 
-</html>
+<?php include "../layout/footer.php"; ?>
