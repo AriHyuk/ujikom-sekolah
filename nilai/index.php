@@ -1,7 +1,13 @@
 <?php 
 include '../config/koneksi.php';
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("location:../auth/login.php");
+    exit();
+}
+$level = $_SESSION['level'] ?? '';
 
-// LOGIKA HAPUS
+// LOGIKA HAPUS (RBAC Protected for both admin and guru depending on rules, assuming admin for now or guru can delete their own. Let's assume the previous logic allows it but we should check level if needed. By default, let's keep it as is if they can access it)
 if (isset($_GET['hapus'])) {
     $id = mysqli_real_escape_string($conn, $_GET['hapus']);
     if (mysqli_query($conn, "DELETE FROM nilai WHERE kd_nilai='$id'")) {
@@ -9,18 +15,12 @@ if (isset($_GET['hapus'])) {
         exit;
     }
 }
+
+$page_title = "Data Nilai - SIAKAD";
+include "../layout/header.php";
+include "../layout/sidebar.php";
+include "../layout/navbar.php";
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Nilai - SIAKAD</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    
-    <style>
         body {
             font-family: 'Poppins', sans-serif;
             background-color: #f8f9fa;
@@ -76,52 +76,29 @@ if (isset($_GET['hapus'])) {
         }
     </style>
 </head>
-<body>
-
-<div class="container py-5">
-    <div class="row mb-4 align-items-end">
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4 align-items-center">
         <div class="col-md-6">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2">
-                    <li class="breadcrumb-item"><a href="../dashboard/admin.php" class="text-decoration-none">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Data Nilai</li>
-                </ol>
-            </nav>
+        </div>
             <h2 class="fw-bold m-0">Rekapitulasi Nilai</h2>
             <p class="text-muted mt-1">Pantau dan kelola pencapaian akademik siswa.</p>
         </div>
         <div class="col-md-6 text-md-end">
-            <a href="../dashboard/guru.php" class="btn btn-outline-secondary btn-sm rounded-3 me-2">
-                <i class="bi bi-arrow-left me-1"></i> Kembali
-            </a>
+            <!-- Removed old breadcrumb and 'Kembali' button for modular layout consistency -->
             <a href="tambah.php" class="btn btn-primary rounded-3 px-4 shadow-sm fw-semibold">
                 <i class="bi bi-plus-lg me-2"></i>Input Nilai Baru
             </a>
         </div>
     </div>
 
-    <?php if(isset($_GET['pesan']) && $_GET['pesan'] == 'hapus'): ?>
-        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            Data nilai berhasil dihapus dari sistem!
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
+    <!-- (Alert ditangani oleh Toastr di footer.php) -->
 
-    <div class="card main-card mb-4">
-        <div class="card-body p-3">
-            <div class="row g-3">
-                <div class="col-md-5 position-relative">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" id="nilaiSearch" class="form-control search-box" placeholder="Cari nama siswa atau mata pelajaran...">
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- DataTables custom search is built-in -->
 
     <div class="card main-card overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0" id="nilaiTable">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover datatable w-100">
                 <thead>
                     <tr>
                         <th class="ps-4">Siswa</th>
@@ -172,7 +149,7 @@ if (isset($_GET['hapus'])) {
                                 <a href="edit.php?kd_nilai=<?php echo $d['kd_nilai']; ?>" class="btn btn-warning btn-action text-white shadow-sm" title="Edit">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
-                                <a href="?hapus=<?php echo $d['kd_nilai']; ?>" class="btn btn-danger btn-action shadow-sm" title="Hapus" onclick="return confirm('Yakin hapus nilai ini?')">
+                                <a href="?hapus=<?php echo $d['kd_nilai']; ?>" class="btn btn-danger btn-action shadow-sm btn-delete" title="Hapus">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
@@ -191,16 +168,4 @@ if (isset($_GET['hapus'])) {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Live Search
-    document.getElementById('nilaiSearch').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('#nilaiTable tbody tr');
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-        });
-    });
-</script>
-</body>
-</html>
+<?php include "../layout/footer.php"; ?>

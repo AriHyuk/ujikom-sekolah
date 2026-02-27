@@ -2,36 +2,33 @@
 include "../auth/cek_session.php"; 
 include "../config/koneksi.php";
 
+$level = $_SESSION['level'] ?? '';
+
 // Ambil data Kompetensi untuk dropdown Siswa
 $kompetensi = mysqli_query($conn, "SELECT * FROM kompetensi");
 
 // Ambil data Matpel untuk dropdown Nilai
 $matpel = mysqli_query($conn, "SELECT * FROM matpel");
+
+$page_title = "Pusat Laporan - SIAKAD";
+include "../layout/header.php";
+include "../layout/sidebar.php";
+include "../layout/navbar.php";
 ?> 
-<!DOCTYPE html> 
-<html lang="id"> 
-<head> 
-    <meta charset="UTF-8">
-    <title>Pusat Laporan - SIAKAD</title> 
-    <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-</head> 
-<body class="bg-light"> 
 
-    <nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="../dashboard/guru.php">
-                <i class="bi bi-arrow-left me-2"></i> Kembali
-            </a>
-            <span class="navbar-text text-white fw-bold">Cetak Laporan</span>
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="fw-bold text-dark m-0">Pusat Cetak Laporan</h3>
+            <p class="text-muted mt-1">Hasilkan dokumen laporan berbentuk PDF untuk data siswa dan leger nilai secara instan.</p>
         </div>
-    </nav>
+    </div>
 
-    <div class="container">
-        <div class="row justify-content-center">
-            
-            <div class="col-md-5 mb-4">
-                <div class="card shadow border-0">
+    <div class="row g-4">
+        
+        <!-- Cetak Siswa -->
+        <div class="col-lg-6">
+            <div class="card main-card h-100">
                     <div class="card-body p-4">
                         <h5 class="fw-bold text-primary mb-3"><i class="bi bi-people-fill me-2"></i>Laporan Data Siswa</h5>
                         <form action="cetak_siswa.php" method="get" target="_blank">
@@ -59,10 +56,13 @@ $matpel = mysqli_query($conn, "SELECT * FROM matpel");
                         </form>
                     </div>
                 </div>
+                </div>
             </div>
+        </div>
 
-            <div class="col-md-5 mb-4">
-                <div class="card shadow border-0">
+        <!-- Cetak Nilai -->
+        <div class="col-lg-6">
+            <div class="card main-card h-100">
                     <div class="card-body p-4">
                         <h5 class="fw-bold text-success mb-3"><i class="bi bi-journal-check me-2"></i>Laporan Nilai (Leger)</h5>
                         <form action="cetak_nilai.php" method="get" target="_blank">
@@ -103,7 +103,11 @@ $matpel = mysqli_query($conn, "SELECT * FROM matpel");
                 </div>
             </div>
 
+                </div>
+            </div>
         </div>
+
     </div>
-</body> 
-</html>
+</div>
+
+<?php include "../layout/footer.php"; ?>
