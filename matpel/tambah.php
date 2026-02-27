@@ -1,4 +1,5 @@
 <?php 
+include '../auth/cek_admin.php';
 include "../config/koneksi.php"; 
 ?> 
 <!DOCTYPE html> 
@@ -99,15 +100,22 @@ include "../config/koneksi.php";
  
 <?php 
 if(isset($_POST['simpan'])){ 
-    $kd = mysqli_real_escape_string($conn, $_POST['kd_matpel']);
-    $nama = mysqli_real_escape_string($conn, $_POST['nama_matpel']);
-    $jam = mysqli_real_escape_string($conn, $_POST['jumlah_jam']);
-    $tingkat = mysqli_real_escape_string($conn, $_POST['tingkat']);
-    $komp = mysqli_real_escape_string($conn, $_POST['kd_kompetensi']);
-    $nip = mysqli_real_escape_string($conn, $_POST['nip']);
+    $kd = $_POST['kd_matpel'];
+    $nama = $_POST['nama_matpel'];
+    $jam = $_POST['jumlah_jam'];
+    $tingkat = $_POST['tingkat'];
+    $komp = $_POST['kd_kompetensi'];
+    $nip = $_POST['nip'];
 
-    mysqli_query($conn,"INSERT INTO matpel VALUES('$kd', '$nama', '$jam', '$tingkat', '$komp', '$nip')"); 
-    echo "<script>alert('Data mata pelajaran berhasil disimpan!');location='index.php';</script>"; 
+    $stmt = mysqli_prepare($conn, "INSERT INTO matpel (kd_matpel, nama_matpel, jumlah_jam, tingkat, kd_kompetensi, nip) VALUES (?, ?, ?, ?, ?, ?)");
+    mysqli_stmt_bind_param($stmt, "ssisss", $kd, $nama, $jam, $tingkat, $komp, $nip);
+    
+    if(mysqli_stmt_execute($stmt)){
+        echo "<script>alert('Data mata pelajaran berhasil disimpan!');location='index.php';</script>"; 
+    } else {
+        echo "<script>alert('Gagal menyimpan data mata pelajaran!');</script>"; 
+    }
+    mysqli_stmt_close($stmt);
 } 
 ?> 
 </body> 

@@ -1,37 +1,47 @@
 <?php 
+include '../auth/cek_admin.php';
 include '../config/koneksi.php';
 
 if (isset($_POST['simpan'])) {
-    $nis        = mysqli_real_escape_string($conn, $_POST['nis']);
-    $nama       = mysqli_real_escape_string($conn, $_POST['nama_siswa']);
-    $tempat     = mysqli_real_escape_string($conn, $_POST['tempat_lahir']);
+    $nis        = $_POST['nis'];
+    $nama       = $_POST['nama_siswa'];
+    $tempat     = $_POST['tempat_lahir'];
     $tgl        = $_POST['tgl_lahir'];
-    $alamat     = mysqli_real_escape_string($conn, $_POST['alamat']);
-    $telp       = mysqli_real_escape_string($conn, $_POST['no_telepon']);
-    $kd_komp    = mysqli_real_escape_string($conn, $_POST['kd_kompetensi']);
+    $alamat     = $_POST['alamat'];
+    $telp       = $_POST['no_telepon'];
+    $kd_komp    = $_POST['kd_kompetensi'];
 
-    // Cek Duplikasi NIS
-    $cek = mysqli_query($conn, "SELECT nis FROM siswa WHERE nis='$nis'");
-    if(mysqli_num_rows($cek) > 0){
+    // Cek Duplikasi NIS dengan Prepared Statement
+    $stmt_cek = mysqli_prepare($conn, "SELECT nis FROM siswa WHERE nis = ?");
+    mysqli_stmt_bind_param($stmt_cek, "s", $nis);
+    mysqli_stmt_execute($stmt_cek);
+    mysqli_stmt_store_result($stmt_cek);
+    
+    if(mysqli_stmt_num_rows($stmt_cek) > 0){
         $error = "NIS sudah terdaftar!";
     } else {
-        // 1. Simpan Data Siswa
-        $q_siswa = "INSERT INTO siswa (nis, nama_siswa, tempat_lahir, tgl_lahir, alamat, no_telepon, kd_kompetensi) 
-                    VALUES ('$nis', '$nama', '$tempat', '$tgl', '$alamat', '$telp', '$kd_komp')";
+        // 1. Simpan Data Siswa dgn Prepared Statement
+        $stmt_insert = mysqli_prepare($conn, "INSERT INTO siswa (nis, nama_siswa, tempat_lahir, tgl_lahir, alamat, no_telepon, kd_kompetensi) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt_insert, "sssssss", $nis, $nama, $tempat, $tgl, $alamat, $telp, $kd_komp);
         
-        if(mysqli_query($conn, $q_siswa)){
+        if(mysqli_stmt_execute($stmt_insert)){
             // 2. AUTO BUAT AKUN LOGIN SISWA
-            // Password default: 123456
             $pass_default = md5('123456');
-            $q_user = "INSERT INTO users (username, password, level, nip, status) 
-                       VALUES ('$nis', '$pass_default', 'siswa', '$nis', 'aktif')";
-            mysqli_query($conn, $q_user);
+            $status = 'aktif';
+            $level_siswa = 'siswa';
+            
+            $stmt_user = mysqli_prepare($conn, "INSERT INTO users (username, password, level, nip, status) VALUES (?, ?, ?, ?, ?)");
+            mysqli_stmt_bind_param($stmt_user, "sssss", $nis, $pass_default, $level_siswa, $nis, $status);
+            mysqli_stmt_execute($stmt_user);
+            mysqli_stmt_close($stmt_user);
 
             header("Location: index.php?pesan=simpan");
         } else {
-            $error = "Gagal simpan: " . mysqli_error($conn);
+            $error = "Gagal simpan data siswa.";
         }
+        mysqli_stmt_close($stmt_insert);
     }
+    mysqli_stmt_close($stmt_cek);
 }
 ?>
 <!DOCTYPE html>

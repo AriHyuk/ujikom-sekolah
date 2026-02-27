@@ -1,10 +1,19 @@
 <?php 
+include '../auth/cek_admin.php';
 include "../config/koneksi.php"; 
 
-// Proteksi input ID
-$id = mysqli_real_escape_string($conn, $_GET['id']);
-$query_data = mysqli_query($conn, "SELECT * FROM matpel WHERE kd_matpel='$id'");
-$data = mysqli_fetch_assoc($query_data);
+if (!isset($_GET['id'])) {
+    header("Location: index.php");
+    exit;
+}
+$id = $_GET['id'];
+
+$stmt_select = mysqli_prepare($conn, "SELECT * FROM matpel WHERE kd_matpel = ?");
+mysqli_stmt_bind_param($stmt_select, "s", $id);
+mysqli_stmt_execute($stmt_select);
+$result = mysqli_stmt_get_result($stmt_select);
+$data = mysqli_fetch_assoc($result);
+mysqli_stmt_close($stmt_select);
 
 if (!$data) {
     header("Location: index.php");
@@ -115,21 +124,21 @@ if (!$data) {
 
 <?php 
 if (isset($_POST['update'])) { 
-    $nama = mysqli_real_escape_string($conn, $_POST['nama_matpel']);
-    $jam = mysqli_real_escape_string($conn, $_POST['jumlah_jam']);
-    $tingkat = mysqli_real_escape_string($conn, $_POST['tingkat']);
-    $komp = mysqli_real_escape_string($conn, $_POST['kd_kompetensi']);
-    $nip = mysqli_real_escape_string($conn, $_POST['nip']);
+    $nama = $_POST['nama_matpel'];
+    $jam = $_POST['jumlah_jam'];
+    $tingkat = $_POST['tingkat'];
+    $komp = $_POST['kd_kompetensi'];
+    $nip = $_POST['nip'];
 
-    mysqli_query($conn, "UPDATE matpel SET 
-        nama_matpel='$nama', 
-        jumlah_jam='$jam', 
-        tingkat='$tingkat', 
-        kd_kompetensi='$komp', 
-        nip='$nip' 
-        WHERE kd_matpel='$id' 
-    "); 
-    echo "<script>alert('Berhasil diperbarui!');location='index.php';</script>"; 
+    $stmt_update = mysqli_prepare($conn, "UPDATE matpel SET nama_matpel=?, jumlah_jam=?, tingkat=?, kd_kompetensi=?, nip=? WHERE kd_matpel=?");
+    mysqli_stmt_bind_param($stmt_update, "sissss", $nama, $jam, $tingkat, $komp, $nip, $id);
+    
+    if(mysqli_stmt_execute($stmt_update)){
+        echo "<script>alert('Berhasil diperbarui!');location='index.php';</script>"; 
+    } else {
+        echo "<script>alert('Gagal memperbarui data!');</script>"; 
+    }
+    mysqli_stmt_close($stmt_update);
 } 
 ?> 
 </body> 

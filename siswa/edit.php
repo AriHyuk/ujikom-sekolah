@@ -1,31 +1,38 @@
 <?php 
+include '../auth/cek_admin.php';
 include '../config/koneksi.php';
 
 if (!isset($_GET['nis'])) { header("Location: index.php"); exit; }
 $nis_id = $_GET['nis'];
 
-// Ambil data siswa lama
-$data = mysqli_query($conn, "SELECT * FROM siswa WHERE nis='$nis_id'");
-$s = mysqli_fetch_array($data);
+// Ambil data siswa lama dengan Prepared Statement
+$stmt_select = mysqli_prepare($conn, "SELECT * FROM siswa WHERE nis = ?");
+mysqli_stmt_bind_param($stmt_select, "s", $nis_id);
+mysqli_stmt_execute($stmt_select);
+$result = mysqli_stmt_get_result($stmt_select);
+$s = mysqli_fetch_array($result);
+mysqli_stmt_close($stmt_select);
 
 if (!$s) { echo "Data siswa tidak ditemukan!"; exit; }
 
-// Logika Update
+// Logika Update dengan Prepared Statement
 if (isset($_POST['update'])) {
-    $nama    = mysqli_real_escape_string($conn, $_POST['nama_siswa']);
-    $kd_komp = mysqli_real_escape_string($conn, $_POST['kd_kompetensi']);
-    $telp    = mysqli_real_escape_string($conn, $_POST['no_telepon']);
-    $tempat  = mysqli_real_escape_string($conn, $_POST['tempat_lahir']);
+    $nama    = $_POST['nama_siswa'];
+    $kd_komp = $_POST['kd_kompetensi'];
+    $telp    = $_POST['no_telepon'];
+    $tempat  = $_POST['tempat_lahir'];
     $tgl     = $_POST['tgl_lahir'];
-    $alamat  = mysqli_real_escape_string($conn, $_POST['alamat']);
+    $alamat  = $_POST['alamat'];
 
-    $u = "UPDATE siswa SET 
-          nama_siswa='$nama', kd_kompetensi='$kd_komp', no_telepon='$telp', 
-          tempat_lahir='$tempat', tgl_lahir='$tgl', alamat='$alamat' 
-          WHERE nis='$nis_id'";
+    $stmt_update = mysqli_prepare($conn, "UPDATE siswa SET nama_siswa=?, kd_kompetensi=?, no_telepon=?, tempat_lahir=?, tgl_lahir=?, alamat=? WHERE nis=?");
+    mysqli_stmt_bind_param($stmt_update, "sssssss", $nama, $kd_komp, $telp, $tempat, $tgl, $alamat, $nis_id);
           
-    if(mysqli_query($conn, $u)) header("Location: index.php?pesan=update");
-    else $error = "Gagal update: " . mysqli_error($conn);
+    if(mysqli_stmt_execute($stmt_update)) {
+        header("Location: index.php?pesan=update");
+    } else {
+        $error = "Gagal update data siswa.";
+    }
+    mysqli_stmt_close($stmt_update);
 }
 ?>
 

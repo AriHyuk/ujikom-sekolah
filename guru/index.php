@@ -9,11 +9,14 @@ $level = $_SESSION['level'] ?? '';
 
 // Logika Hapus (RBAC Protected)
 if (isset($_GET['hapus']) && $level == 'admin') {
-    $nip = mysqli_real_escape_string($conn, $_GET['hapus']);
-    if (mysqli_query($conn, "DELETE FROM guru WHERE nip='$nip'")) {
+    $nip = $_GET['hapus'];
+    $stmt = mysqli_prepare($conn, "DELETE FROM guru WHERE nip = ?");
+    mysqli_stmt_bind_param($stmt, "s", $nip);
+    if (mysqli_stmt_execute($stmt)) {
         header("Location: index.php?pesan=hapus");
         exit;
     }
+    mysqli_stmt_close($stmt);
 }
 
 // Mengambil total guru untuk header

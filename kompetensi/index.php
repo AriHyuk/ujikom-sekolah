@@ -9,11 +9,14 @@ $level = $_SESSION['level'] ?? '';
 
 // Logika Hapus (RBAC Protected)
 if (isset($_GET['hapus']) && $level == 'admin') {
-    $id = mysqli_real_escape_string($conn, $_GET['hapus']);
-    if (mysqli_query($conn, "DELETE FROM kompetensi WHERE kd_kompetensi='$id'")) {
+    $id = $_GET['hapus'];
+    $stmt = mysqli_prepare($conn, "DELETE FROM kompetensi WHERE kd_kompetensi = ?");
+    mysqli_stmt_bind_param($stmt, "s", $id);
+    if (mysqli_stmt_execute($stmt)) {
         header("Location: index.php?pesan=hapus");
         exit;
     }
+    mysqli_stmt_close($stmt);
 }
 
 // Mengambil statistik untuk header

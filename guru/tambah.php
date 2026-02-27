@@ -1,40 +1,48 @@
 <?php 
+include '../auth/cek_admin.php';
 include '../config/koneksi.php';
 
 if (isset($_POST['simpan'])) {
-    $nip        = mysqli_real_escape_string($conn, $_POST['nip']);
-    $nama       = mysqli_real_escape_string($conn, $_POST['nama_guru']);
-    $tempat     = mysqli_real_escape_string($conn, $_POST['tempat_lahir']);
+    $nip        = $_POST['nip'];
+    $nama       = $_POST['nama_guru'];
+    $tempat     = $_POST['tempat_lahir'];
     $tgl        = $_POST['tgl_lahir'];
     $jk         = $_POST['jenkel'];
-    $alamat     = mysqli_real_escape_string($conn, $_POST['alamat']);
-    $hp         = mysqli_real_escape_string($conn, $_POST['no_hp']);
-    $pend       = mysqli_real_escape_string($conn, $_POST['pend_akhir']);
+    $alamat     = $_POST['alamat'];
+    $hp         = $_POST['no_hp'];
+    $pend       = $_POST['pend_akhir'];
 
     // Cek apakah NIP sudah ada
-    $cek = mysqli_query($conn, "SELECT nip FROM guru WHERE nip='$nip'");
-    if(mysqli_num_rows($cek) > 0){
+    $stmt_cek = mysqli_prepare($conn, "SELECT nip FROM guru WHERE nip = ?");
+    mysqli_stmt_bind_param($stmt_cek, "s", $nip);
+    mysqli_stmt_execute($stmt_cek);
+    mysqli_stmt_store_result($stmt_cek);
+    
+    if(mysqli_stmt_num_rows($stmt_cek) > 0){
         $error = "NIP sudah terdaftar!";
     } else {
         // 1. Simpan Data Guru
-        // Menggunakan nama kolom spesifik agar lebih aman
-        $query_guru = "INSERT INTO guru (nip, nama_guru, tempat_lahir, tgl_lahir, jenkel, alamat, no_hp, pend_akhir) 
-                       VALUES ('$nip', '$nama', '$tempat', '$tgl', '$jk', '$alamat', '$hp', '$pend')";
+        $stmt_guru = mysqli_prepare($conn, "INSERT INTO guru (nip, nama_guru, tempat_lahir, tgl_lahir, jenkel, alamat, no_hp, pend_akhir) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt_guru, "ssssssss", $nip, $nama, $tempat, $tgl, $jk, $alamat, $hp, $pend);
         
-        if(mysqli_query($conn, $query_guru)){
-            
+        if(mysqli_stmt_execute($stmt_guru)){
             // 2. OTOMATIS BUAT AKUN LOGIN (Bonus Fitur)
-            // Password Default: 123456
             $pass_default = md5('123456');
-            $query_user = "INSERT INTO users (username, password, level, nip, status) 
-                           VALUES ('$nip', '$pass_default', 'guru', '$nip', 'aktif')";
-            mysqli_query($conn, $query_user);
+            $status = 'aktif';
+            $level_guru = 'guru';
+            
+            $stmt_user = mysqli_prepare($conn, "INSERT INTO users (username, password, level, nip, status) VALUES (?, ?, ?, ?, ?)");
+            mysqli_stmt_bind_param($stmt_user, "sssss", $nip, $pass_default, $level_guru, $nip, $status);
+            mysqli_stmt_execute($stmt_user);
+            mysqli_stmt_close($stmt_user);
 
             header("Location: index.php?pesan=simpan");
         } else {
-            $error = "Gagal menyimpan: " . mysqli_error($conn);
+            $error = "Gagal menyimpan data guru.";
         }
+        mysqli_stmt_close($stmt_guru);
     }
+    mysqli_stmt_close($stmt_cek);
 }
 ?>
 

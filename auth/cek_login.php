@@ -2,18 +2,18 @@
 session_start(); 
 include "../config/koneksi.php"; 
  
-$username = mysqli_real_escape_string($conn, $_POST['username']); 
+$username = $_POST['username']; 
 $password_input = $_POST['password']; 
  
-$q = mysqli_query($conn,"SELECT * FROM users  
-    WHERE username='$username'  
-    AND status='aktif' 
-"); 
- 
-$cek  = mysqli_num_rows($q); 
+$stmt = mysqli_prepare($conn, "SELECT * FROM users WHERE username = ? AND status = 'aktif'");
+mysqli_stmt_bind_param($stmt, "s", $username);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+
+$cek = mysqli_num_rows($result); 
  
 if($cek > 0){ 
-    $data = mysqli_fetch_assoc($q); 
+    $data = mysqli_fetch_assoc($result); 
     
     // Verifikasi Password (Support MD5 lama dan Bcrypt baru)
     $password_db = $data['password'];

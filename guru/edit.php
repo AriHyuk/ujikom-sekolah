@@ -1,32 +1,39 @@
 <?php 
+include '../auth/cek_admin.php';
 include '../config/koneksi.php';
 
 if (!isset($_GET['nip'])) { header("Location: index.php"); exit; }
 $id_nip = $_GET['nip'];
 
 // Ambil data lama
-$res = mysqli_query($conn, "SELECT * FROM guru WHERE nip='$id_nip'");
-$d = mysqli_fetch_array($res);
+$stmt_select = mysqli_prepare($conn, "SELECT * FROM guru WHERE nip = ?");
+mysqli_stmt_bind_param($stmt_select, "s", $id_nip);
+mysqli_stmt_execute($stmt_select);
+$result = mysqli_stmt_get_result($stmt_select);
+$d = mysqli_fetch_array($result);
+mysqli_stmt_close($stmt_select);
 
 if (!$d) { echo "Data guru tidak ditemukan!"; exit; }
 
 // Logika Update
 if (isset($_POST['update'])) {
-    $nama   = mysqli_real_escape_string($conn, $_POST['nama_guru']);
-    $tempat = mysqli_real_escape_string($conn, $_POST['tempat_lahir']);
+    $nama   = $_POST['nama_guru'];
+    $tempat = $_POST['tempat_lahir'];
     $tgl    = $_POST['tgl_lahir'];
     $jk     = $_POST['jenkel'];
-    $alamat = mysqli_real_escape_string($conn, $_POST['alamat']);
-    $hp     = mysqli_real_escape_string($conn, $_POST['no_hp']);
-    $pend   = mysqli_real_escape_string($conn, $_POST['pend_akhir']);
+    $alamat = $_POST['alamat'];
+    $hp     = $_POST['no_hp'];
+    $pend   = $_POST['pend_akhir'];
     
-    $query = "UPDATE guru SET 
-              nama_guru='$nama', tempat_lahir='$tempat', tgl_lahir='$tgl', 
-              jenkel='$jk', alamat='$alamat', no_hp='$hp', pend_akhir='$pend' 
-              WHERE nip='$id_nip'";
+    $stmt_update = mysqli_prepare($conn, "UPDATE guru SET nama_guru=?, tempat_lahir=?, tgl_lahir=?, jenkel=?, alamat=?, no_hp=?, pend_akhir=? WHERE nip=?");
+    mysqli_stmt_bind_param($stmt_update, "ssssssss", $nama, $tempat, $tgl, $jk, $alamat, $hp, $pend, $id_nip);
 
-    if(mysqli_query($conn, $query)) header("Location: index.php?pesan=update");
-    else $error = "Gagal Update: " . mysqli_error($conn);
+    if (mysqli_stmt_execute($stmt_update)) {
+        header("Location: index.php?pesan=update");
+    } else {
+        $error = "Gagal Update data guru.";
+    }
+    mysqli_stmt_close($stmt_update);
 }
 ?>
 

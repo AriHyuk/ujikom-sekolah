@@ -1,25 +1,32 @@
 <?php 
+include '../auth/cek_admin.php';
 include "../config/koneksi.php"; 
 
 if(!isset($_GET['id'])){ header("Location: index.php"); exit; }
 $id = $_GET['id'];
 
-$q = mysqli_query($conn, "SELECT * FROM kompetensi WHERE kd_kompetensi='$id'"); 
-$data = mysqli_fetch_assoc($q);
+$stmt_select = mysqli_prepare($conn, "SELECT * FROM kompetensi WHERE kd_kompetensi = ?");
+mysqli_stmt_bind_param($stmt_select, "s", $id);
+mysqli_stmt_execute($stmt_select);
+$result = mysqli_stmt_get_result($stmt_select);
+$data = mysqli_fetch_assoc($result);
+mysqli_stmt_close($stmt_select);
 
 if(!$data){ echo "Data tidak ditemukan"; exit; }
 
 if (isset($_POST['update'])) { 
-    $nama = mysqli_real_escape_string($conn, $_POST['nama_kompetensi']);
-    $prog = mysqli_real_escape_string($conn, $_POST['prog_keahlian']);
+    $nama = $_POST['nama_kompetensi'];
+    $prog = $_POST['prog_keahlian'];
 
-    $update = mysqli_query($conn, "UPDATE kompetensi SET 
-        nama_kompetensi='$nama', 
-        prog_keahlian='$prog' 
-        WHERE kd_kompetensi='$id'"); 
+    $stmt_update = mysqli_prepare($conn, "UPDATE kompetensi SET nama_kompetensi = ?, prog_keahlian = ? WHERE kd_kompetensi = ?");
+    mysqli_stmt_bind_param($stmt_update, "sss", $nama, $prog, $id);
     
-    if($update) header("Location: index.php?pesan=update");
-    else $error = "Gagal update: " . mysqli_error($conn);
+    if(mysqli_stmt_execute($stmt_update)) {
+        header("Location: index.php?pesan=update");
+    } else {
+        $error = "Gagal Update data kompetensi.";
+    }
+    mysqli_stmt_close($stmt_update);
 } 
 ?> 
 <!DOCTYPE html> 

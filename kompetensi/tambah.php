@@ -1,20 +1,31 @@
 <?php 
+include '../auth/cek_admin.php';
 include "../config/koneksi.php"; 
 
 if (isset($_POST['simpan'])) { 
-    $kd     = mysqli_real_escape_string($conn, $_POST['kd_kompetensi']);
-    $nama   = mysqli_real_escape_string($conn, $_POST['nama_kompetensi']);
-    $prog   = mysqli_real_escape_string($conn, $_POST['prog_keahlian']);
+    $kd     = $_POST['kd_kompetensi'];
+    $nama   = $_POST['nama_kompetensi'];
+    $prog   = $_POST['prog_keahlian'];
 
-    // Cek duplikasi kode
-    $cek = mysqli_query($conn, "SELECT kd_kompetensi FROM kompetensi WHERE kd_kompetensi='$kd'");
-    if(mysqli_num_rows($cek) > 0){
+    // Cek duplikasi kode dgn Prepared Statement
+    $stmt_cek = mysqli_prepare($conn, "SELECT kd_kompetensi FROM kompetensi WHERE kd_kompetensi = ?");
+    mysqli_stmt_bind_param($stmt_cek, "s", $kd);
+    mysqli_stmt_execute($stmt_cek);
+    mysqli_stmt_store_result($stmt_cek);
+    
+    if(mysqli_stmt_num_rows($stmt_cek) > 0){
         $error = "Kode Kompetensi sudah ada!";
     } else {
-        $q = "INSERT INTO kompetensi VALUES ('$kd', '$nama', '$prog')";
-        if(mysqli_query($conn, $q)) header("Location: index.php?pesan=simpan");
-        else $error = "Gagal simpan: " . mysqli_error($conn);
+        $stmt_insert = mysqli_prepare($conn, "INSERT INTO kompetensi (kd_kompetensi, nama_kompetensi, prog_keahlian) VALUES (?, ?, ?)");
+        mysqli_stmt_bind_param($stmt_insert, "sss", $kd, $nama, $prog);
+        if(mysqli_stmt_execute($stmt_insert)){
+            header("Location: index.php?pesan=simpan");
+        } else {
+            $error = "Gagal menyimpan data kompetensi.";
+        }
+        mysqli_stmt_close($stmt_insert);
     }
+    mysqli_stmt_close($stmt_cek);
 } 
 ?> 
 
