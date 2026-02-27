@@ -23,16 +23,16 @@ include "../layout/navbar.php";
 ?>
 
 <div class="container-fluid px-4 py-4">
-    <div class="row mb-4 align-items-center">
-        <div class="col-md-6">
-        </div>
-            <h2 class="fw-bold m-0">Rekapitulasi Nilai</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark m-0">Rekapitulasi Nilai</h3>
             <p class="text-muted mt-1">Pantau dan kelola pencapaian akademik siswa.</p>
         </div>
-        <div class="col-md-6 text-md-end">
-            <!-- Removed old breadcrumb and 'Kembali' button for modular layout consistency -->
-            <a href="tambah.php" class="btn btn-primary rounded-3 px-4 shadow-sm fw-semibold">
-                <i class="bi bi-plus-lg me-2"></i>Input Nilai Baru
+        
+        <!-- Removed old breadcrumb and 'Kembali' button for modular layout consistency -->
+        <div>
+            <a href="tambah.php" class="btn btn-primary shadow-sm fw-semibold">
+                <i class="bi bi-plus-circle me-2"></i>Input Nilai Baru
             </a>
         </div>
     </div>
