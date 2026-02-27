@@ -1,0 +1,19 @@
+# Environments
+.env
+.env.local
+
+# IDEs
+.vscode/
+.idea/
+
+# Composer
+vendor/
+composer.lock
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Custom Dumps
+users_dump.json
+check_users.php
