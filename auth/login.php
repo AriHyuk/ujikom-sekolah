@@ -1,4 +1,15 @@
-<?php session_start(); ?> 
+<?php 
+session_start(); 
+if (isset($_SESSION['username'])) {
+    if ($_SESSION['level'] == 'admin') {
+        header("Location: ../dashboard/admin.php");
+        exit;
+    } elseif ($_SESSION['level'] == 'guru') {
+        header("Location: ../dashboard/guru.php");
+        exit;
+    }
+}
+?> 
 <!DOCTYPE html> 
 <html lang="id"> 
 <head> 
