@@ -46,28 +46,14 @@ include "../layout/navbar.php";
     </div>
 
     <!-- Alert Messages -->
-    <?php if(isset($_GET['pesan']) && $_GET['pesan'] == 'hapus'): ?>
-        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            Data mata pelajaran telah berhasil dihapus dari pangkalan data.
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
+    <!-- (Ditangani oleh Toastr di footer.php) -->
 
-    <div class="card main-card mb-4">
-        <div class="card-body p-3">
-            <div class="row g-3">
-                <div class="col-md-5 position-relative">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" class="form-control search-box" placeholder="Cari nama matpel atau guru pengampu...">
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- DataTables custom search is built-in -->
 
     <div class="card main-card overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0"> 
+        <div class="card-body p-4"> <!-- Added padding for DataTables wrapper -->
+            <div class="table-responsive">
+                <table class="table table-hover datatable w-100"> 
                 <thead> 
                     <tr> 
                         <th class="ps-4">No</th> 
@@ -124,8 +110,8 @@ include "../layout/navbar.php";
                             <a href="edit.php?id=<?= $d['kd_matpel'] ?>" class="btn btn-action btn-light text-primary border-0" title="Edit">
                                 <i class="bi bi-pencil-square"></i>
                             </a> 
-                            <a href="?hapus=<?= $d['kd_matpel'] ?>" onclick="return confirm('Hapus mata pelajaran <?= htmlspecialchars($d['nama_matpel']) ?>?')" 
-                               class="btn btn-action btn-light text-danger border-0" title="Hapus">
+                            <a href="?hapus=<?= $d['kd_matpel'] ?>" 
+                               class="btn btn-action btn-light text-danger border-0 btn-delete" title="Hapus">
                                 <i class="bi bi-trash"></i>
                             </a> 
                         </div>

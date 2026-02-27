@@ -46,21 +46,12 @@ include "../layout/navbar.php";
     </div>
 
     <!-- Alert Messages -->
-    <?php if(isset($_GET['pesan']) && $_GET['pesan'] == 'hapus'): ?>
-        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            Data guru telah berhasil dihapus dari pangkalan data.
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
+    <!-- (Ditangani oleh Toastr di footer.php) -->
 
     <div class="card main-card mb-4">
         <div class="card-body p-4">
             <div class="row align-items-center">
-                <div class="col-md-4 position-relative">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" class="form-control search-box" placeholder="Cari NIP atau Nama Guru...">
-                </div>
+                <!-- DataTables custom search is built-in -->
                 <div class="col-md-8 text-md-end mt-3 mt-md-0">
                     <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill me-2">
                         <i class="bi bi-check-circle-fill me-1"></i> Sistem Sinkron
@@ -74,8 +65,9 @@ include "../layout/navbar.php";
     </div>
 
     <div class="card main-card overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
+        <div class="card-body p-4"> <!-- Added padding for DataTables wrapper -->
+            <div class="table-responsive">
+                <table class="table table-hover datatable w-100">
                 <thead>
                     <tr>
                         <th class="ps-4">Profil</th>
@@ -119,7 +111,7 @@ include "../layout/navbar.php";
                                 <a href="edit.php?nip=<?= $d['nip']; ?>" class="btn btn-action btn-light text-primary border-0" title="Edit Data">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
-                                <a href="?hapus=<?= $d['nip']; ?>" class="btn btn-action btn-light text-danger border-0" title="Hapus Data" onclick="return confirm('Apakah Anda yakin ingin menghapus data guru <?= htmlspecialchars($d['nama_guru']) ?>?')">
+                                <a href="?hapus=<?= $d['nip']; ?>" class="btn btn-action btn-light text-danger border-0 btn-delete" title="Hapus Data">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

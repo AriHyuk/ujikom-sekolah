@@ -46,31 +46,15 @@ include "../layout/navbar.php";
     </div>
 
     <!-- Alert Messages -->
-    <?php if(isset($_GET['pesan'])): ?>
-        <?php if($_GET['pesan'] == 'hapus'): ?>
-            <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                Data siswa telah berhasil dihapus dari pangkalan data.
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endif; ?>
-    <?php endif; ?>
+    <!-- (Ditangani oleh Toastr di footer.php) -->
 
     <!-- Main Table Card -->
-    <div class="card main-card mb-4">
-        <div class="card-body p-3">
-            <div class="row g-3">
-                <div class="col-md-5 position-relative">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" class="form-control search-box" placeholder="Cari NIS atau nama siswa...">
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Custom Search box is removed because DataTables provides search out of the box -->
 
     <div class="card main-card overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
+        <div class="card-body p-4"> <!-- Added padding for DataTables wrapper -->
+            <div class="table-responsive">
+                <table class="table table-hover datatable w-100">
                 <thead>
                     <tr>
                         <th class="ps-4">NIS</th>
@@ -118,7 +102,7 @@ include "../layout/navbar.php";
                                 <a href="edit.php?nis=<?php echo $d['nis']; ?>" class="btn btn-action btn-light text-primary border-0" title="Ubah Data">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
-                                <a href="?hapus=<?php echo $d['nis']; ?>" class="btn btn-action btn-light text-danger border-0" title="Hapus Data" onclick="return confirm('Apakah Anda yakin ingin menghapus data siswa ini?')">
+                                <a href="?hapus=<?php echo $d['nis']; ?>" class="btn btn-action btn-light text-danger border-0 btn-delete" title="Hapus Data">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
