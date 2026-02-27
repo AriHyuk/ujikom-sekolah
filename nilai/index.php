@@ -21,61 +21,7 @@ include "../layout/header.php";
 include "../layout/sidebar.php";
 include "../layout/navbar.php";
 ?>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f8f9fa;
-            color: #334155;
-        }
-        .main-card {
-            border: none;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-        }
-        .table thead th {
-            background-color: #f1f5f9;
-            color: #64748b;
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            padding: 1.25rem 1rem;
-            border: none;
-        }
-        .table tbody td {
-            padding: 1rem;
-            vertical-align: middle;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .btn-action {
-            width: 35px;
-            height: 35px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            transition: 0.3s;
-        }
-        .search-box {
-            background-color: #f1f5f9;
-            border: none;
-            border-radius: 12px;
-            padding-left: 2.5rem;
-        }
-        .search-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-        .badge-value {
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.5rem 0.8rem;
-            border-radius: 8px;
-        }
-    </style>
-</head>
+
 <div class="container-fluid px-4 py-4">
     <div class="row mb-4 align-items-center">
         <div class="col-md-6">
